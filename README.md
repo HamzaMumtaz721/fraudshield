@@ -37,3 +37,11 @@ Open http://127.0.0.1:8000/docs
 - Grafana: http://127.0.0.1:3000 (login: admin / password from .env)
 Alert rules: `monitoring/alert_rules.yml` (APIDown, HighErrorRate, HighLatencyP95, DataQualityFailures).
 Cleanup: `docker compose down`
+## Tests and quality gates
+    pip install -r requirements-dev.txt
+    python -m pytest -q --cov=src      # unit, data, model, API, integration, regression tests
+    ruff check .                       # lint
+    bandit -r src -ll                  # static security scan
+    pip-audit -r requirements.txt      # dependency vulnerability scan
+CI (`.github/workflows/ci.yml`) runs lint, tests and security scans in parallel; the Docker
+build and container smoke test run only after all three pass.
