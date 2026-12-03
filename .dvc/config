@@ -1,4 +1,4 @@
 [core]
     remote = localstore
 ['remote "localstore"']
-    url = C:\Users\Lenovo\dvc-storage
+    url = D:\fordvc
