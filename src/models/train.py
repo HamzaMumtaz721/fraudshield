@@ -98,8 +98,7 @@ def main():
                                     s["grid"]["pos_weight_mode"]))
     results = []
 
-    with mlflow.start_run(run_name="tuning-" + datetime.now().strftime("%Y%m%d-%H%M%S")) as parent:
-        mlflow.set_tags(tags)
+    with mlflow.start_run(run_name="tuning-" + datetime.now().strftime("%Y%m%d-%H%M%S")):
         mlflow.log_params({"n_configs": len(combos), "threshold": thr,
                            "review_cost_assumed": fee, "train_rows": len(train),
                            "val_rows": len(val), "test_rows": len(test), "train_frauds": n_pos,
