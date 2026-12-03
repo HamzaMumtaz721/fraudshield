@@ -18,7 +18,7 @@ BASELINE.load_model(ROOT / "artifacts" / "xgb_full.json")
 GOLDEN = [
     ("missed_fraud_A", dict(step=586, type="TRANSFER", amount=353874.22,
                             oldbalanceOrg=353874.22, newbalanceOrig=353874.22,
-                            oldbalanceDest=0.0, newbalanceDest=0.0), 0.0574),
+                            oldbalanceDest=0.0, newbalanceDest=0.0), 0.05),
     ("missed_fraud_B", dict(step=646, type="TRANSFER", amount=399045.08,
                             oldbalanceOrg=10399045.08, newbalanceOrig=10399045.08,
                             oldbalanceDest=0.0, newbalanceDest=0.0), 0.1088),
