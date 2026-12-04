@@ -10,7 +10,7 @@
       "Condition": {
         "StringEquals": {
           "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
-          "token.actions.githubusercontent.com:sub": "repo:HamzaMumtaz721/fraudshield:ref:refs/heads/main"
+          "token.actions.githubusercontent.com:sub": "repo:HamzaMumtaz721@245895388/fraudshield@1463504401:ref:refs/heads/main"
         }
       }
     }
