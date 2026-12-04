@@ -5,6 +5,7 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Literal
+import socket
 
 import pandas as pd
 import xgboost as xgb
@@ -101,7 +102,8 @@ def risk_tier(score: float) -> str:
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "model_loaded": True, "model_version": MODEL_VERSION}
+    return {"status": "ok", "model_loaded": True, "model_version": MODEL_VERSION,
+            "instance": socket.gethostname()}
 
 
 @app.get("/model-info")
