@@ -1,6 +1,6 @@
 pytest
 pytest-cov
-httpx
+httpx==0.28.1
 ruff
 bandit
 pip-audit

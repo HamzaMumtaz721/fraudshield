@@ -10,3 +10,4 @@ mlruns/
 mlartifacts/
 mlflow.db
 aws/*.rendered.json
+.ci-venv
