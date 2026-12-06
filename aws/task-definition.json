@@ -11,6 +11,13 @@
       "image": "ACCOUNT_ID.dkr.ecr.REGION_NAME.amazonaws.com/fraudshield-api:v2",
       "essential": true,
       "portMappings": [{ "containerPort": 8000, "protocol": "tcp" }],
+      "environment": [{ "name": "ENVIRONMENT", "value": "production" }],
+      "secrets": [
+        {
+          "name": "API_KEY",
+          "valueFrom": "arn:aws:ssm:REGION_NAME:ACCOUNT_ID:parameter/fraudshield/api-key"
+        }
+      ],
       "healthCheck": {
         "command": ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8000/health')\" || exit 1"],
         "interval": 15,
