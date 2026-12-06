@@ -1,15 +1,17 @@
 import csv
 import hashlib
+import hmac
 import json
+import os
+import socket
 import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Literal
-import socket
 
 import pandas as pd
 import xgboost as xgb
-from fastapi import FastAPI, Request, Response
+from fastapi import Depends, FastAPI, Header, HTTPException, Request, Response
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Gauge, Histogram, generate_latest
 from pydantic import BaseModel, Field
 
@@ -29,6 +31,18 @@ MODEL = xgb.XGBClassifier()
 MODEL.load_model(MODEL_PATH)
 MODEL_VERSION = MODEL_FILE.removesuffix(".json")
 MODEL_SHA256 = hashlib.sha256(MODEL_PATH.read_bytes()).hexdigest()
+
+# Fail closed: a production container without a key must not start.
+if os.environ.get("ENVIRONMENT") == "production" and not os.environ.get("API_KEY"):
+    raise RuntimeError("API_KEY must be set when ENVIRONMENT=production")
+
+
+def require_api_key(x_api_key: str = Header(default="")):
+    """Reject requests without the right key. If no key is configured (local use), allow all."""
+    key = os.environ.get("API_KEY", "")
+    if key and not hmac.compare_digest(x_api_key.encode(), key.encode()):
+        raise HTTPException(status_code=401, detail="invalid or missing API key")
+
 
 app = FastAPI(title="FraudShield scoring service")
 
@@ -106,7 +120,7 @@ def health():
             "instance": socket.gethostname()}
 
 
-@app.get("/model-info")
+@app.get("/model-info", dependencies=[Depends(require_api_key)])
 def model_info():
     return {"model_version": MODEL_VERSION, "model_file": MODEL_FILE,
             "sha256": MODEL_SHA256, "xgboost_version": xgb.__version__,
@@ -117,8 +131,8 @@ def model_info():
             "review_cost_assumed": META.get("review_cost_assumed")}
 
 
-@app.post("/predict")
-@app.post("/score")   # kept as an alias so existing clients keep working
+@app.post("/predict", dependencies=[Depends(require_api_key)])
+@app.post("/score", dependencies=[Depends(require_api_key)])   # alias for older clients
 def predict(t: Transaction):
     if t.type not in IN_SCOPE:
         STATS["skipped"] += 1
@@ -142,7 +156,7 @@ def predict(t: Transaction):
             "model_version": MODEL_VERSION}
 
 
-@app.get("/stats")
+@app.get("/stats", dependencies=[Depends(require_api_key)])
 def stats():
     n = STATS["scored"]
     return {**STATS,
