@@ -11,3 +11,6 @@ mlartifacts/
 mlflow.db
 aws/*.rendered.json
 .ci-venv
+*.zip
+.dvc.zip
+.ci-venv/
