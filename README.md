@@ -45,3 +45,8 @@ Cleanup: `docker compose down`
     pip-audit -r requirements.txt      # dependency vulnerability scan
 CI (`.github/workflows/ci.yml`) runs lint, tests and security scans in parallel; the Docker
 build and container smoke test run only after all three pass.
+
+## Airflow
+    $env:GIT_COMMIT = (git rev-parse HEAD)
+    docker compose --profile airflow up -d --build airflow
+UI: http://127.0.0.1:8080 (admin / password from .env). See `docs/airflow.md`.

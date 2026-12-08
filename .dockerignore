@@ -1,4 +1,17 @@
 .venv
+.ci-venv
+.git
+.dvc
+data
+evidence
+docs
 replay*.csv
 results*.csv
 logs
+mlruns
+mlartifacts
+*.parquet
+*.zip
+.coverage
+.pytest_cache
+__pycache__
