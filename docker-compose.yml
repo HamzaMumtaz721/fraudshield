@@ -57,10 +57,20 @@ services:
       dockerfile: docker/Dockerfile.mlflow
       args:
         MLFLOW_VERSION: ${MLFLOW_VERSION:?Set MLFLOW_VERSION in .env}
-    command: >
-      mlflow server --host 0.0.0.0 --port 5000
-      --backend-store-uri postgresql+psycopg2://mlflow:${POSTGRES_PASSWORD}@postgres:5432/mlflow
-      --artifacts-destination /mlartifacts --serve-artifacts
+    command:
+      - mlflow
+      - server
+      - --host
+      - 0.0.0.0
+      - --port
+      - "5000"
+      - --allowed-hosts
+      - mlflow:5000,mlflow,localhost:5000,127.0.0.1:5000,localhost,127.0.0.1
+      - --backend-store-uri
+      - postgresql+psycopg2://mlflow:${POSTGRES_PASSWORD}@postgres:5432/mlflow
+      - --artifacts-destination
+      - /mlartifacts
+      - --serve-artifacts
     ports:
       - "127.0.0.1:5000:5000"
     volumes:
@@ -69,6 +79,50 @@ services:
       postgres:
         condition: service_healthy
 
+  airflow:
+    profiles: ["airflow"]
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.airflow
+      args:
+        MLFLOW_VERSION: ${MLFLOW_VERSION:?Set MLFLOW_VERSION in .env}
+    image: fraudshield-airflow:latest
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__EXECUTOR: SequentialExecutor
+      AIRFLOW__CORE__DAGS_FOLDER: /opt/airflow/project/pipelines/airflow/dags
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: sqlite:////opt/airflow/state/airflow.db
+      AIRFLOW__LOGGING__BASE_LOG_FOLDER: /opt/airflow/state/logs
+      AIRFLOW__WEBSERVER__SECRET_KEY: ${AIRFLOW_SECRET_KEY:?Set AIRFLOW_SECRET_KEY in .env}
+      AIRFLOW_ADMIN_PASSWORD: ${AIRFLOW_ADMIN_PASSWORD:?Set AIRFLOW_ADMIN_PASSWORD in .env}
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      PROJECT_DIR: /opt/airflow/project
+      PYTHONDONTWRITEBYTECODE: "1"
+      GIT_COMMIT: ${GIT_COMMIT:-unknown}
+    volumes:
+      - ./src:/opt/airflow/project/src:ro
+      - ./configs:/opt/airflow/project/configs:ro
+      - ./pipelines:/opt/airflow/project/pipelines:ro
+      - ./artifacts:/opt/airflow/project/artifacts
+      - ./data:/opt/airflow/project/data
+      - ./logs:/opt/airflow/project/logs
+      - ./replay.csv:/opt/airflow/project/replay.csv:ro
+      - ./replay_drift.csv:/opt/airflow/project/replay_drift.csv:ro
+      - airflow_state:/opt/airflow/state
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      - mlflow
+    command:
+      - bash
+      - -c
+      - |
+        airflow db migrate
+        airflow users create --username admin --password "$$AIRFLOW_ADMIN_PASSWORD" --firstname Admin --lastname User --role Admin --email admin@example.com || true
+        airflow scheduler &
+        exec airflow webserver
+
 volumes:
   pgdata:
   mlartifacts:
+  airflow_state:

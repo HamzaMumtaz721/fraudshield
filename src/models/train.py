@@ -23,14 +23,25 @@ from src.data.validation import validate
 from src.features.preprocessing import add_features
 from src.models.evaluate import evaluate, passes_gate
 
+GATE_FAILED_EXIT_CODE = 3   # lets an orchestrator tell "failed the quality gate" from a crash
+
 
 def git_info():
+    if os.environ.get("GIT_COMMIT"):      # set by Docker Compose when running inside Airflow
+        return os.environ["GIT_COMMIT"], "unknown"
     try:
         commit = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
         dirty = bool(subprocess.check_output(["git", "status", "--porcelain"], text=True).strip())
         return commit, dirty
     except Exception:
         return "unknown", False
+
+
+def dvc_md5(path):
+    try:
+        return yaml.safe_load(open(path + ".dvc"))["outs"][0]["md5"]
+    except Exception:
+        return "untracked"
 
 
 def steps(df, lo_hi):
@@ -92,13 +103,15 @@ def main():
     print(f"train {len(train)} rows ({n_pos} frauds) | val {len(val)} | test {len(test)}")
 
     commit, dirty = git_info()
-    tags = {"git_commit": commit, "git_dirty": str(dirty), "data_sha256": data_sha}
+    tags = {"git_commit": commit, "git_dirty": str(dirty), "data_sha256": data_sha,
+            "dvc_data_md5": dvc_md5(raw_path)}
     s = cfg["search"]
     combos = list(itertools.product(s["grid"]["max_depth"], s["grid"]["learning_rate"],
                                     s["grid"]["pos_weight_mode"]))
     results = []
 
     with mlflow.start_run(run_name="tuning-" + datetime.now().strftime("%Y%m%d-%H%M%S")):
+        mlflow.set_tags(tags)
         mlflow.log_params({"n_configs": len(combos), "threshold": thr,
                            "review_cost_assumed": fee, "train_rows": len(train),
                            "val_rows": len(val), "test_rows": len(test), "train_frauds": n_pos,
@@ -163,7 +176,7 @@ def main():
         if passing.empty:
             mlflow.set_tag("outcome", "no model passed the quality gate")
             print("\nNo model passed the quality gate. Nothing was registered.")
-            return 1
+            return GATE_FAILED_EXIT_CODE
 
         passing["pr_auc_r"] = passing["val_pr_auc"].round(4)
         best = passing.sort_values(["pr_auc_r", "val_cost"], ascending=[False, True]).iloc[0]

@@ -1,0 +1,6 @@
+xgboost-cpu==3.2.0
+pandas<3
+numpy
+scikit-learn
+pyyaml
+matplotlib
