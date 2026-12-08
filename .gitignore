@@ -15,3 +15,5 @@ aws/*.rendered.json
 .dvc.zip
 .ci-venv/
 .kfp-venv/
+feature_repo/data/
+.feast-venv/

@@ -1,0 +1,16 @@
+﻿NAME                                               READY   STATUS    RESTARTS   AGE
+cache-deployer-deployment-98bfcfb7-tdp44           1/1     Running   0          4h24m
+cache-server-7d974cd766-kjn5m                      1/1     Running   0          4h24m
+controller-manager-67b4c49686-pzqjq                1/1     Running   0          4h24m
+metadata-envoy-deployment-667566bc8-g44gp          1/1     Running   0          4h24m
+metadata-grpc-deployment-56cc97f5d-n6zzk           1/1     Running   0          4h24m
+metadata-writer-7489dbdfd6-tpwpp                   1/1     Running   0          4h24m
+ml-pipeline-799cf9757-lsvzl                        1/1     Running   0          36m
+ml-pipeline-persistenceagent-f655d6446-df6mk       1/1     Running   0          4h24m
+ml-pipeline-scheduledworkflow-76b595bc75-nrx6f     1/1     Running   0          4h24m
+ml-pipeline-ui-766648f896-vgdzx                    1/1     Running   0          32m
+ml-pipeline-viewer-crd-5df85bfbf7-l7frz            1/1     Running   0          4h24m
+ml-pipeline-visualizationserver-77cd59f44c-qd9wk   1/1     Running   0          4h24m
+mysql-7f8cd4c6f5-jd5dm                             1/1     Running   0          4h24m
+seaweedfs-765c9dccb9-m9rwv                         1/1     Running   0          4h24m
+workflow-controller-587dbdd6b4-w5n64               1/1     Running   0          4h24m
