@@ -14,3 +14,4 @@ aws/*.rendered.json
 *.zip
 .dvc.zip
 .ci-venv/
+.kfp-venv/

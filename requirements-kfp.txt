@@ -1,0 +1,3 @@
+kfp==2.18.3
+kfp-pipeline-spec==2.18.3
+kfp-server-api==2.18.3

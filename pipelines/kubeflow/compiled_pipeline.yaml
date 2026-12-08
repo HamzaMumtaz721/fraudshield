@@ -1,0 +1,365 @@
+# PIPELINE DEFINITION
+# Name: fraudshield-training
+# Description: Split, train and tune, apply the quality gate, register the model only if it passes.
+# Inputs:
+#    mlflow_uri: str [Default: '']
+#    source_csv: str [Default: '/app/pipelines/kubeflow/data/pipeline_sample.csv.gz']
+components:
+  comp-condition-1:
+    dag:
+      tasks:
+        register-model:
+          cachingOptions: {}
+          componentRef:
+            name: comp-register-model
+          inputs:
+            artifacts:
+              model:
+                componentInputArtifact: pipelinechannel--train-model-model
+            parameters:
+              mlflow_uri:
+                componentInputParameter: pipelinechannel--mlflow_uri
+          taskInfo:
+            name: register-model
+    inputDefinitions:
+      artifacts:
+        pipelinechannel--train-model-model:
+          artifactType:
+            schemaTitle: system.Model
+            schemaVersion: 0.0.1
+      parameters:
+        pipelinechannel--evaluate-model-Output:
+          parameterType: STRING
+        pipelinechannel--mlflow_uri:
+          parameterType: STRING
+  comp-evaluate-model:
+    executorLabel: exec-evaluate-model
+    inputDefinitions:
+      artifacts:
+        model:
+          artifactType:
+            schemaTitle: system.Model
+            schemaVersion: 0.0.1
+        test_set:
+          artifactType:
+            schemaTitle: system.Dataset
+            schemaVersion: 0.0.1
+        val_set:
+          artifactType:
+            schemaTitle: system.Dataset
+            schemaVersion: 0.0.1
+      parameters:
+        best_config_json:
+          parameterType: STRING
+        mlflow_uri:
+          defaultValue: ''
+          isOptional: true
+          parameterType: STRING
+    outputDefinitions:
+      artifacts:
+        metrics:
+          artifactType:
+            schemaTitle: system.Metrics
+            schemaVersion: 0.0.1
+      parameters:
+        Output:
+          parameterType: STRING
+  comp-preprocess-data:
+    executorLabel: exec-preprocess-data
+    inputDefinitions:
+      parameters:
+        source_csv:
+          parameterType: STRING
+    outputDefinitions:
+      artifacts:
+        report:
+          artifactType:
+            schemaTitle: system.Metrics
+            schemaVersion: 0.0.1
+        test_set:
+          artifactType:
+            schemaTitle: system.Dataset
+            schemaVersion: 0.0.1
+        train_set:
+          artifactType:
+            schemaTitle: system.Dataset
+            schemaVersion: 0.0.1
+        val_set:
+          artifactType:
+            schemaTitle: system.Dataset
+            schemaVersion: 0.0.1
+  comp-register-model:
+    executorLabel: exec-register-model
+    inputDefinitions:
+      artifacts:
+        model:
+          artifactType:
+            schemaTitle: system.Model
+            schemaVersion: 0.0.1
+      parameters:
+        mlflow_uri:
+          defaultValue: ''
+          isOptional: true
+          parameterType: STRING
+    outputDefinitions:
+      artifacts:
+        packaged:
+          artifactType:
+            schemaTitle: system.Model
+            schemaVersion: 0.0.1
+      parameters:
+        Output:
+          parameterType: STRING
+  comp-train-model:
+    executorLabel: exec-train-model
+    inputDefinitions:
+      artifacts:
+        train_set:
+          artifactType:
+            schemaTitle: system.Dataset
+            schemaVersion: 0.0.1
+        val_set:
+          artifactType:
+            schemaTitle: system.Dataset
+            schemaVersion: 0.0.1
+    outputDefinitions:
+      artifacts:
+        metrics:
+          artifactType:
+            schemaTitle: system.Metrics
+            schemaVersion: 0.0.1
+        model:
+          artifactType:
+            schemaTitle: system.Model
+            schemaVersion: 0.0.1
+      parameters:
+        Output:
+          parameterType: STRING
+deploymentSpec:
+  executors:
+    exec-evaluate-model:
+      container:
+        args:
+        - --executor_input
+        - '{{$}}'
+        - --function_to_execute
+        - evaluate_model
+        command:
+        - sh
+        - -ec
+        - 'program_path=$(mktemp -d)
+
+
+          printf "%s" "$0" > "$program_path/ephemeral_component.py"
+
+          _KFP_RUNTIME=true python3 -m kfp.dsl.executor_main                         --component_module_path                         "$program_path/ephemeral_component.py"                         "$@"
+
+          '
+        - "\nimport kfp\nfrom kfp import dsl\nfrom kfp.dsl import *\nfrom typing import\
+          \ *\n\ndef evaluate_model(model: Input[Model], val_set: Input[Dataset],\
+          \ test_set: Input[Dataset],\n                   best_config_json: str, metrics:\
+          \ Output[Metrics],\n                   mlflow_uri: str = \"\") -> str:\n\
+          \    \"\"\"Step C: apply the quality gate. Returns 'pass' or 'fail'.\"\"\
+          \"\n    import json\n    import os\n    import sys\n\n    sys.path.insert(0,\
+          \ os.environ.get(\"PROJECT_DIR\", \"/app\"))\n    from src.pipeline import\
+          \ steps\n\n    r = steps.evaluate_candidate(model.path, val_set.path, test_set.path)\n\
+          \    flat = {}\n    for split in (\"val\", \"test\"):\n        for key in\
+          \ (\"pr_auc\", \"recall\", \"precision\", \"missed\", \"false_alarms\",\
+          \ \"cost\"):\n            flat[f\"{split}_{key}\"] = r[split][key]\n   \
+          \         metrics.log_metric(f\"{split}_{key}\", r[split][key])\n    decision\
+          \ = \"pass\" if r[\"gate_passed\"] else \"fail\"\n    ok, message = steps.log_run(mlflow_uri,\
+          \ \"kubeflow-evaluate\",\n                                json.loads(best_config_json),\
+          \ flat,\n                                {\"gate_passed\": str(r[\"gate_passed\"\
+          ])})\n    print(message)\n    print(\"gate:\", decision, r[\"reasons\"])\n\
+          \    metrics.log_metric(\"mlflow_logged\", 1 if ok else 0)\n    return decision\n\
+          \n"
+        image: fraudshield-pipeline:v1
+    exec-preprocess-data:
+      container:
+        args:
+        - --executor_input
+        - '{{$}}'
+        - --function_to_execute
+        - preprocess_data
+        command:
+        - sh
+        - -ec
+        - 'program_path=$(mktemp -d)
+
+
+          printf "%s" "$0" > "$program_path/ephemeral_component.py"
+
+          _KFP_RUNTIME=true python3 -m kfp.dsl.executor_main                         --component_module_path                         "$program_path/ephemeral_component.py"                         "$@"
+
+          '
+        - "\nimport kfp\nfrom kfp import dsl\nfrom kfp.dsl import *\nfrom typing import\
+          \ *\n\ndef preprocess_data(source_csv: str, train_set: Output[Dataset],\
+          \ val_set: Output[Dataset],\n                    test_set: Output[Dataset],\
+          \ report: Output[Metrics]):\n    \"\"\"Step A: validate the raw data, build\
+          \ features, split by time.\"\"\"\n    import os\n    import sys\n\n    sys.path.insert(0,\
+          \ os.environ.get(\"PROJECT_DIR\", \"/app\"))\n    from src.pipeline import\
+          \ steps\n\n    result = steps.split_data(source_csv, train_set.path, val_set.path,\
+          \ test_set.path)\n    for part, counts in result.items():\n        report.log_metric(f\"\
+          {part}_rows\", counts[\"rows\"])\n        report.log_metric(f\"{part}_frauds\"\
+          , counts[\"frauds\"])\n\n"
+        image: fraudshield-pipeline:v1
+    exec-register-model:
+      container:
+        args:
+        - --executor_input
+        - '{{$}}'
+        - --function_to_execute
+        - register_model
+        command:
+        - sh
+        - -ec
+        - 'program_path=$(mktemp -d)
+
+
+          printf "%s" "$0" > "$program_path/ephemeral_component.py"
+
+          _KFP_RUNTIME=true python3 -m kfp.dsl.executor_main                         --component_module_path                         "$program_path/ephemeral_component.py"                         "$@"
+
+          '
+        - "\nimport kfp\nfrom kfp import dsl\nfrom kfp.dsl import *\nfrom typing import\
+          \ *\n\ndef register_model(model: Input[Model], packaged: Output[Model],\
+          \ mlflow_uri: str = \"\") -> str:\n    \"\"\"Step D: package the approved\
+          \ model and register it as 'candidate' in MLflow.\"\"\"\n    import os\n\
+          \    import sys\n\n    sys.path.insert(0, os.environ.get(\"PROJECT_DIR\"\
+          , \"/app\"))\n    from src.pipeline import steps\n\n    steps.export_model(model.path,\
+          \ packaged.path)       # a directory: model.json + meta.json\n    ok, message\
+          \ = steps.register_in_mlflow(mlflow_uri, model.path)\n    print(message)\n\
+          \    return message\n\n"
+        image: fraudshield-pipeline:v1
+    exec-train-model:
+      container:
+        args:
+        - --executor_input
+        - '{{$}}'
+        - --function_to_execute
+        - train_model
+        command:
+        - sh
+        - -ec
+        - 'program_path=$(mktemp -d)
+
+
+          printf "%s" "$0" > "$program_path/ephemeral_component.py"
+
+          _KFP_RUNTIME=true python3 -m kfp.dsl.executor_main                         --component_module_path                         "$program_path/ephemeral_component.py"                         "$@"
+
+          '
+        - "\nimport kfp\nfrom kfp import dsl\nfrom kfp.dsl import *\nfrom typing import\
+          \ *\n\ndef train_model(train_set: Input[Dataset], val_set: Input[Dataset],\
+          \ model: Output[Model],\n                metrics: Output[Metrics]) -> str:\n\
+          \    \"\"\"Step B: train every configuration of the grid and keep the best\
+          \ one.\n\n    Returns the best configuration as JSON so the next step can\
+          \ log it.\n    \"\"\"\n    import json\n    import os\n    import sys\n\n\
+          \    sys.path.insert(0, os.environ.get(\"PROJECT_DIR\", \"/app\"))\n   \
+          \ from src.pipeline import steps\n\n    result = steps.train_candidates(train_set.path,\
+          \ val_set.path, model.path)\n    metrics.log_metric(\"configs_tried\", len(result[\"\
+          all\"]))\n    metrics.log_metric(\"best_val_pr_auc\", result[\"best\"][\"\
+          val_pr_auc\"])\n    metrics.log_metric(\"best_val_recall\", result[\"best\"\
+          ][\"val_recall\"])\n    return json.dumps(result[\"best\"])\n\n"
+        image: fraudshield-pipeline:v1
+pipelineInfo:
+  description: Split, train and tune, apply the quality gate, register the model only
+    if it passes.
+  name: fraudshield-training
+root:
+  dag:
+    tasks:
+      condition-1:
+        componentRef:
+          name: comp-condition-1
+        dependentTasks:
+        - evaluate-model
+        - train-model
+        inputs:
+          artifacts:
+            pipelinechannel--train-model-model:
+              taskOutputArtifact:
+                outputArtifactKey: model
+                producerTask: train-model
+          parameters:
+            pipelinechannel--evaluate-model-Output:
+              taskOutputParameter:
+                outputParameterKey: Output
+                producerTask: evaluate-model
+            pipelinechannel--mlflow_uri:
+              componentInputParameter: mlflow_uri
+        taskInfo:
+          name: gate-passed
+        triggerPolicy:
+          condition: inputs.parameter_values['pipelinechannel--evaluate-model-Output']
+            == 'pass'
+      evaluate-model:
+        cachingOptions: {}
+        componentRef:
+          name: comp-evaluate-model
+        dependentTasks:
+        - preprocess-data
+        - train-model
+        inputs:
+          artifacts:
+            model:
+              taskOutputArtifact:
+                outputArtifactKey: model
+                producerTask: train-model
+            test_set:
+              taskOutputArtifact:
+                outputArtifactKey: test_set
+                producerTask: preprocess-data
+            val_set:
+              taskOutputArtifact:
+                outputArtifactKey: val_set
+                producerTask: preprocess-data
+          parameters:
+            best_config_json:
+              taskOutputParameter:
+                outputParameterKey: Output
+                producerTask: train-model
+            mlflow_uri:
+              componentInputParameter: mlflow_uri
+        taskInfo:
+          name: evaluate-model
+      preprocess-data:
+        cachingOptions: {}
+        componentRef:
+          name: comp-preprocess-data
+        inputs:
+          parameters:
+            source_csv:
+              componentInputParameter: source_csv
+        taskInfo:
+          name: preprocess-data
+      train-model:
+        cachingOptions: {}
+        componentRef:
+          name: comp-train-model
+        dependentTasks:
+        - preprocess-data
+        inputs:
+          artifacts:
+            train_set:
+              taskOutputArtifact:
+                outputArtifactKey: train_set
+                producerTask: preprocess-data
+            val_set:
+              taskOutputArtifact:
+                outputArtifactKey: val_set
+                producerTask: preprocess-data
+        taskInfo:
+          name: train-model
+  inputDefinitions:
+    parameters:
+      mlflow_uri:
+        defaultValue: ''
+        isOptional: true
+        parameterType: STRING
+      source_csv:
+        defaultValue: /app/pipelines/kubeflow/data/pipeline_sample.csv.gz
+        isOptional: true
+        parameterType: STRING
+schemaVersion: 2.1.0
+sdkVersion: kfp-2.18.3
