@@ -1,0 +1,14 @@
+FROM python:3.11-slim
+RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 \
+ && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY src/ src/
+COPY artifacts/ artifacts/
+RUN useradd --create-home --uid 10001 appuser && mkdir -p /app/logs && chown -R appuser /app
+USER appuser
+EXPOSE 8000
+HEALTHCHECK --interval=15s --timeout=3s --retries=3 \
+  CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"
+CMD ["waitress-serve", "--listen=0.0.0.0:8000", "--threads=4", "src.serving.flask_app:app"]

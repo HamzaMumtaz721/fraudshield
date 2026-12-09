@@ -12,7 +12,16 @@ services:
       interval: 10s
       timeout: 3s
       retries: 3
-
+  flask-api:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.flask
+    image: fraudshield-flask:latest
+    ports:
+      - "8001:8000"
+    environment:
+      API_KEY: ${API_KEY:-}
+    restart: unless-stopped
   prometheus:
     image: prom/prometheus:v2.55.1
     ports:
