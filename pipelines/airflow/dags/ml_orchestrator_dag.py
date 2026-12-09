@@ -2,6 +2,10 @@
 
 Tasks run the project's own modules in a separate virtualenv (see docker/Dockerfile.airflow),
 so the same code runs from the command line, from DVC and from Airflow.
+
+After data validation, the training DAG also submits the compiled Kubeflow pipeline
+(src.orchestration.trigger_kubeflow). If Kubeflow Pipelines is not reachable, that task
+is skipped and training continues.
 """
 import os
 import subprocess
@@ -9,7 +13,7 @@ from datetime import timedelta
 
 import pendulum
 from airflow.decorators import dag, task
-from airflow.exceptions import AirflowFailException
+from airflow.exceptions import AirflowFailException, AirflowSkipException
 from airflow.models.param import Param
 from airflow.operators.trigger_dagrun import TriggerDagRunOperator
 
@@ -19,6 +23,8 @@ PYTHON = os.environ.get("PIPELINE_PYTHON", "/home/airflow/mlvenv/bin/python")
 # Exit codes used by the project modules
 VALIDATION_FAILED = 2   # src.data.prepare (bad data), src.monitoring.drift_check (too few rows)
 GATE_FAILED = 3         # src.models.train and src.models.promote (quality gate)
+KFP_UNREACHABLE = 4     # src.orchestration.trigger_kubeflow
+KFP_REJECTED = 1        # src.orchestration.trigger_kubeflow
 DRIFT_DETECTED = 10     # src.monitoring.drift_check
 
 CONFIGS = ["configs/model_params.yaml", "configs/strict_gate.yaml"]
@@ -53,7 +59,7 @@ def run_step(module_args, ok_codes=(0,), fail_codes=None):
 @dag(
     dag_id="fraudshield_training",
     description="Validate data, tune and train with MLflow, apply the quality gate, "
-                "compare the candidate with the champion",
+                "compare the candidate with the champion, and submit the Kubeflow pipeline",
     schedule="0 3 * * 0",              # Sundays 03:00 UTC
     start_date=FIRST_RUN,
     catchup=False,
@@ -64,6 +70,9 @@ def run_step(module_args, ok_codes=(0,), fail_codes=None):
                                 description="0 = all training rows. Use 100000 for a quick run."),
         "config": Param(CONFIGS[0], type="string", enum=CONFIGS,
                         description="strict_gate.yaml has an impossible gate, to show a blocked run."),
+        "run_kubeflow": Param(True, type="boolean",
+                              description="Also submit the Kubeflow pipeline after validation. "
+                                          "Skipped automatically if Kubeflow is not reachable."),
     },
     tags=["fraudshield", "training"],
 )
@@ -88,7 +97,22 @@ def fraudshield_training():
         run_step(["src.models.promote", "promote", "--config", context["params"]["config"]],
                  fail_codes={GATE_FAILED: "The candidate failed the quality gate and was rejected."})
 
-    validate_data() >> train_candidate() >> compare_with_champion()
+    @task(retries=0)
+    def trigger_kubeflow_pipeline(**context):
+        if not context["params"]["run_kubeflow"]:
+            raise AirflowSkipException("run_kubeflow is off for this run.")
+        run_name = f"airflow-{context['ts_nodash']}"
+        code = run_step(["src.orchestration.trigger_kubeflow", "--run-name", run_name],
+                        ok_codes=(0, KFP_UNREACHABLE),
+                        fail_codes={KFP_REJECTED: "Kubeflow rejected the pipeline run "
+                                                  "(see the log above)."})
+        if code == KFP_UNREACHABLE:
+            raise AirflowSkipException("Kubeflow Pipelines is not reachable; the Kubeflow run "
+                                       "was skipped and training continues.")
+
+    validated = validate_data()
+    validated >> train_candidate() >> compare_with_champion()
+    validated >> trigger_kubeflow_pipeline()
 
 
 fraudshield_training()
