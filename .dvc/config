@@ -2,3 +2,5 @@
     remote = localstore
 ['remote "localstore"']
     url = D:\fordvc
+['remote "dagshub"']
+    url = https://dagshub.com/HamzaMumtaz721/fraudshield.dvc
