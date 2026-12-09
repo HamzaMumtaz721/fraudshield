@@ -1,0 +1,191 @@
+﻿
+time=2026-12-08T23:10:22.278Z level=INFO msg="Processing workflow" phase="" resourceVersion=122691 
+component=workflow_worker workflow=fraudshield-training-rxcmn namespace=kubeflow
+time=2026-12-08T23:10:22.326Z level=INFO msg="resolved artifact repository" namespace=kubeflow 
+component=workflow_worker workflow=fraudshield-training-rxcmn 
+artifactRepositoryRef=default-artifact-repository
+time=2026-12-08T23:10:22.328Z level=INFO msg="Task-result reconciliation" component=workflow_worker 
+workflow=fraudshield-training-rxcmn namespace=kubeflow numObjs=0
+time=2026-12-08T23:10:22.328Z level=INFO msg="updated phase" component=workflow_worker 
+workflow=fraudshield-training-rxcmn namespace=kubeflow fromPhase="" toPhase=Running
+time=2026-12-08T23:10:22.329Z level=INFO msg="Event occurred" reason=WorkflowRunning message="Workflow 
+Running" object.name=fraudshield-training-rxcmn object.namespace=kubeflow fieldPath="" kind=Workflow 
+apiVersion=argoproj.io/v1alpha1 type=Normal component=workflow_worker
+time=2026-12-08T23:10:22.330Z level=INFO msg="node initialized" workflow=fraudshield-training-rxcmn 
+namespace=kubeflow node=fraudshield-training-rxcmn phase=Running message="" component=workflow_worker
+time=2026-12-08T23:10:22.339Z level=INFO msg="node initialized" workflow=fraudshield-training-rxcmn 
+node=fraudshield-training-rxcmn-1517644479 phase=Running message="" namespace=kubeflow 
+component=workflow_worker
+time=2026-12-08T23:10:22.343Z level=INFO msg="All of node dependencies completed" component=workflow_worker 
+workflow=fraudshield-training-rxcmn namespace=kubeflow nodeName=fraudshield-training-rxcmn(0).root-driver 
+dependencies=[]
+time=2026-12-08T23:10:22.353Z level=INFO msg="node initialized" component=workflow_worker 
+workflow=fraudshield-training-rxcmn namespace=kubeflow node=fraudshield-training-rxcmn-125788776 
+phase=Running message=""
+time=2026-12-08T23:10:22.356Z level=INFO msg="node initialized" workflow=fraudshield-training-rxcmn 
+namespace=kubeflow node=fraudshield-training-rxcmn-1392229627 phase=Pending message="" 
+component=workflow_worker
+time=2026-12-08T23:10:22.357Z level=INFO msg="TaskSet Reconciliation" component=workflow_worker 
+workflow=fraudshield-training-rxcmn namespace=kubeflow
+time=2026-12-08T23:10:22.357Z level=INFO msg="Creating TaskSet" component=workflow_worker 
+workflow=fraudshield-training-rxcmn namespace=kubeflow
+time=2026-12-08T23:10:22.404Z level=INFO msg=reconcileAgentPod component=workflow_worker 
+workflow=fraudshield-training-rxcmn namespace=kubeflow
+time=2026-12-08T23:10:22.484Z level=INFO msg="Created pod" component=workflow_worker 
+workflow=fraudshield-training-rxcmn namespace=kubeflow podName=fraudshield-training-rxcmn-1340600742-agent
+time=2026-12-08T23:10:22.484Z level=INFO msg="Created Agent pod" 
+podName=fraudshield-training-rxcmn-1340600742-agent component=workflow_worker 
+workflow=fraudshield-training-rxcmn namespace=kubeflow
+time=2026-12-08T23:10:22.484Z level=INFO msg=updateAgentPodStatus component=workflow_worker 
+workflow=fraudshield-training-rxcmn namespace=kubeflow
+time=2026-12-08T23:10:22.484Z level=INFO msg=assessAgentPodStatus workflow=fraudshield-training-rxcmn 
+namespace=kubeflow component=workflow_worker podName=fraudshield-training-rxcmn-1340600742-agent
+time=2026-12-08T23:10:22.596Z level=INFO msg="Workflow update successful" phase=Running 
+component=workflow_worker workflow=fraudshield-training-rxcmn namespace=kubeflow resourceVersion=122696
+time=2026-12-08T23:10:22.597Z level=INFO msg="Event occurred" apiVersion=argoproj.io/v1alpha1 
+component=workflow_worker type=Normal reason=WorkflowNodeRunning message="Running node 
+fraudshield-training-rxcmn" object.name=fraudshield-training-rxcmn object.namespace=kubeflow fieldPath="" 
+kind=Workflow
+time=2026-12-08T23:10:22.597Z level=INFO msg="Event occurred" object.name=fraudshield-training-rxcmn 
+object.namespace=kubeflow fieldPath="" component=workflow_worker kind=Workflow 
+apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeRunning message="Running node 
+fraudshield-training-rxcmn(0)"
+time=2026-12-08T23:10:22.597Z level=INFO msg="Event occurred" fieldPath="" kind=Workflow 
+apiVersion=argoproj.io/v1alpha1 type=Normal reason=WorkflowNodeRunning message="Running node 
+fraudshield-training-rxcmn(0).root-driver" component=workflow_worker object.name=fraudshield-training-rxcmn 
+object.namespace=kubeflow
+time=2026-12-08T23:10:32.482Z level=INFO msg="Processing workflow" component=workflow_worker 
+workflow=fraudshield-training-rxcmn namespace=kubeflow phase=Running resourceVersion=122696
+time=2026-12-08T23:10:32.484Z level=INFO msg="Task-result reconciliation" 
+workflow=fraudshield-training-rxcmn namespace=kubeflow numObjs=0 component=workflow_worker
+time=2026-12-08T23:10:32.485Z level=INFO msg=updateAgentPodStatus component=workflow_worker 
+workflow=fraudshield-training-rxcmn namespace=kubeflow
+time=2026-12-08T23:10:32.485Z level=INFO msg=assessAgentPodStatus 
+podName=fraudshield-training-rxcmn-1340600742-agent namespace=kubeflow component=workflow_worker 
+workflow=fraudshield-training-rxcmn
+time=2026-12-08T23:10:32.486Z level=INFO msg="TaskSet Reconciliation" namespace=kubeflow 
+component=workflow_worker workflow=fraudshield-training-rxcmn
+time=2026-12-08T23:10:32.486Z level=INFO msg="Creating TaskSet" component=workflow_worker 
+workflow=fraudshield-training-rxcmn namespace=kubeflow
+time=2026-12-08T23:10:32.518Z level=INFO msg=reconcileAgentPod component=workflow_worker 
+workflow=fraudshield-training-rxcmn namespace=kubeflow
+time=2026-12-08T23:10:32.519Z level=INFO msg=updateAgentPodStatus component=workflow_worker 
+workflow=fraudshield-training-rxcmn namespace=kubeflow
+time=2026-12-08T23:10:32.519Z level=INFO msg=assessAgentPodStatus namespace=kubeflow 
+component=workflow_worker workflow=fraudshield-training-rxcmn 
+podName=fraudshield-training-rxcmn-1340600742-agent
+time=2026-12-08T23:10:42.520Z level=INFO msg="Processing workflow" component=workflow_worker 
+workflow=fraudshield-training-rxcmn namespace=kubeflow phase=Running resourceVersion=122696
+time=2026-12-08T23:10:42.532Z level=INFO msg="Task-result reconciliation" 
+workflow=fraudshield-training-rxcmn numObjs=0 namespace=kubeflow component=workflow_worker
+time=2026-12-08T23:10:42.533Z level=INFO msg=updateAgentPodStatus workflow=fraudshield-training-rxcmn 
+namespace=kubeflow component=workflow_worker
+time=2026-12-08T23:10:42.533Z level=INFO msg=assessAgentPodStatus component=workflow_worker 
+workflow=fraudshield-training-rxcmn namespace=kubeflow podName=fraudshield-training-rxcmn-1340600742-agent
+time=2026-12-08T23:10:42.536Z level=INFO msg="TaskSet Reconciliation" component=workflow_worker 
+workflow=fraudshield-training-rxcmn namespace=kubeflow
+time=2026-12-08T23:10:42.536Z level=INFO msg="Creating TaskSet" workflow=fraudshield-training-rxcmn 
+namespace=kubeflow component=workflow_worker
+time=2026-12-08T23:10:42.625Z level=INFO msg=reconcileAgentPod namespace=kubeflow component=workflow_worker 
+workflow=fraudshield-training-rxcmn
+time=2026-12-08T23:10:42.626Z level=INFO msg=updateAgentPodStatus workflow=fraudshield-training-rxcmn 
+namespace=kubeflow component=workflow_worker
+time=2026-12-08T23:10:42.626Z level=INFO msg=assessAgentPodStatus 
+podName=fraudshield-training-rxcmn-1340600742-agent workflow=fraudshield-training-rxcmn namespace=kubeflow 
+component=workflow_worker
+time=2026-12-08T23:10:42.633Z level=WARN msg="error updating taskset" workflow=fraudshield-training-rxcmn 
+namespace=kubeflow error="failed patching taskset: workflowtasksets.argoproj.io 
+\"fraudshield-training-rxcmn\" is forbidden: User \"system:serviceaccount:kubeflow:argo\" cannot patch 
+resource \"workflowtasksets/status\" in API group \"argoproj.io\" in the namespace \"kubeflow\"" 
+component=workflow_worker
+time=2026-12-08T23:10:42.653Z level=INFO msg="Workflow update successful" namespace=kubeflow 
+resourceVersion=122767 phase=Running component=workflow_worker workflow=fraudshield-training-rxcmn
+time=2026-12-08T23:10:42.654Z level=INFO msg="Event occurred" apiVersion=argoproj.io/v1alpha1 type=Normal 
+reason=WorkflowNodeRunning message="Running node fraudshield-training-rxcmn(0).root-driver(0): no plugin 
+executed the template" object.name=fraudshield-training-rxcmn object.namespace=kubeflow fieldPath="" 
+kind=Workflow component=workflow_worker
+time=2026-12-08T23:10:42.656Z level=INFO msg="Event occurred" fieldPath="" component=workflow_worker 
+kind=Workflow apiVersion=argoproj.io/v1alpha1 type=Warning reason=WorkflowNodeFailed message="Failed node 
+fraudshield-training-rxcmn(0).root-driver(0): no plugin executed the template" 
+object.name=fraudshield-training-rxcmn object.namespace=kubeflow
+time=2026-12-08T23:10:52.672Z level=INFO msg="Processing workflow" component=workflow_worker 
+workflow=fraudshield-training-rxcmn namespace=kubeflow resourceVersion=122767 phase=Running
+time=2026-12-08T23:10:52.676Z level=INFO msg="Task-result reconciliation" numObjs=0 
+component=workflow_worker workflow=fraudshield-training-rxcmn namespace=kubeflow
+time=2026-12-08T23:10:52.676Z level=INFO msg=updateAgentPodStatus component=workflow_worker 
+workflow=fraudshield-training-rxcmn namespace=kubeflow
+time=2026-12-08T23:10:52.676Z level=INFO msg=assessAgentPodStatus component=workflow_worker 
+workflow=fraudshield-training-rxcmn namespace=kubeflow podName=fraudshield-training-rxcmn-1340600742-agent
+time=2026-12-08T23:10:52.678Z level=INFO msg="Retry Policy" policy=OnError onFailed=false onError=true 
+namespace=kubeflow component=workflow_worker workflow=fraudshield-training-rxcmn
+time=2026-12-08T23:10:52.678Z level=INFO msg="Node not set to be retried" component=workflow_worker 
+workflow=fraudshield-training-rxcmn namespace=kubeflow phase=Failed
+time=2026-12-08T23:10:52.678Z level=INFO msg="node phase changed" workflow=fraudshield-training-rxcmn 
+namespace=kubeflow node=fraudshield-training-rxcmn-125788776 fromPhase=Running toPhase=Failed 
+component=workflow_worker
+time=2026-12-08T23:10:52.678Z level=INFO msg="node message changed" component=workflow_worker 
+workflow=fraudshield-training-rxcmn namespace=kubeflow message="no plugin executed the template" 
+node=fraudshield-training-rxcmn-125788776
+time=2026-12-08T23:10:52.678Z level=INFO msg="node finished" component=workflow_worker 
+workflow=fraudshield-training-rxcmn namespace=kubeflow finishedAt=2026-12-08T23:10:52.678981497Z 
+node=fraudshield-training-rxcmn-125788776
+time=2026-12-08T23:10:52.679Z level=INFO msg="node initialized" workflow=fraudshield-training-rxcmn 
+namespace=kubeflow node=fraudshield-training-rxcmn-818730367 phase=Omitted message=" (message: omitted: 
+depends condition not met)" component=workflow_worker
+time=2026-12-08T23:10:52.679Z level=INFO msg="Outbound nodes set" 
+nodeID=fraudshield-training-rxcmn-1517644479 outbound=[fraudshield-training-rxcmn-818730367] 
+component=workflow_worker workflow=fraudshield-training-rxcmn namespace=kubeflow
+time=2026-12-08T23:10:52.679Z level=INFO msg="node phase changed" workflow=fraudshield-training-rxcmn 
+namespace=kubeflow node=fraudshield-training-rxcmn-1517644479 fromPhase=Running toPhase=Failed 
+component=workflow_worker
+time=2026-12-08T23:10:52.679Z level=INFO msg="node finished" workflow=fraudshield-training-rxcmn 
+namespace=kubeflow component=workflow_worker node=fraudshield-training-rxcmn-1517644479 
+finishedAt=2026-12-08T23:10:52.679614897Z
+time=2026-12-08T23:10:52.680Z level=INFO msg="Retry Policy" namespace=kubeflow onFailed=false onError=true 
+policy=OnError component=workflow_worker workflow=fraudshield-training-rxcmn
+time=2026-12-08T23:10:52.680Z level=INFO msg="Node not set to be retried" component=workflow_worker 
+workflow=fraudshield-training-rxcmn namespace=kubeflow phase=Failed
+time=2026-12-08T23:10:52.680Z level=INFO msg="node phase changed" fromPhase=Running toPhase=Failed 
+namespace=kubeflow component=workflow_worker workflow=fraudshield-training-rxcmn 
+node=fraudshield-training-rxcmn
+time=2026-12-08T23:10:52.680Z level=INFO msg="node finished" finishedAt=2026-12-08T23:10:52.680251497Z 
+workflow=fraudshield-training-rxcmn namespace=kubeflow component=workflow_worker 
+node=fraudshield-training-rxcmn
+time=2026-12-08T23:10:52.680Z level=INFO msg="TaskSet Reconciliation" component=workflow_worker 
+workflow=fraudshield-training-rxcmn namespace=kubeflow
+time=2026-12-08T23:10:52.680Z level=INFO msg=reconcileAgentPod component=workflow_worker 
+workflow=fraudshield-training-rxcmn namespace=kubeflow
+time=2026-12-08T23:10:52.680Z level=INFO msg="updated phase" workflow=fraudshield-training-rxcmn 
+namespace=kubeflow toPhase=Failed fromPhase=Running component=workflow_worker
+time=2026-12-08T23:10:52.680Z level=INFO msg="Marking workflow completed" component=workflow_worker 
+workflow=fraudshield-training-rxcmn namespace=kubeflow
+time=2026-12-08T23:10:52.680Z level=INFO msg="Event occurred" message="" 
+object.name=fraudshield-training-rxcmn object.namespace=kubeflow fieldPath="" kind=Workflow 
+apiVersion=argoproj.io/v1alpha1 type=Warning component=workflow_worker reason=WorkflowFailed
+time=2026-12-08T23:10:52.685Z level=WARN msg="error updating taskset" component=workflow_worker 
+workflow=fraudshield-training-rxcmn namespace=kubeflow error="failed patching taskset: 
+workflowtasksets.argoproj.io \"fraudshield-training-rxcmn\" is forbidden: User 
+\"system:serviceaccount:kubeflow:argo\" cannot patch resource \"workflowtasksets/status\" in API group 
+\"argoproj.io\" in the namespace \"kubeflow\""
+time=2026-12-08T23:10:52.687Z level=INFO msg="cleaning up pod" component=pod_controller 
+key=kubeflow/fraudshield-training-rxcmn-1340600742-agent/deletePod action=deletePod namespace=kubeflow 
+podName=fraudshield-training-rxcmn-1340600742-agent
+time=2026-12-08T23:10:52.780Z level=INFO msg="Queueing workflow for delete due to TTL" 
+component=gc_controller phase=Failed workflow=kubeflow/fraudshield-training-rxcmn addAfter=1h0m0s
+time=2026-12-08T23:10:52.792Z level=INFO msg="Workflow update successful" resourceVersion=122798 
+phase=Failed component=workflow_worker workflow=fraudshield-training-rxcmn namespace=kubeflow
+time=2026-12-08T23:10:52.805Z level=INFO msg="Event occurred" fieldPath="" kind=Workflow 
+apiVersion=argoproj.io/v1alpha1 component=workflow_worker type=Warning reason=WorkflowNodeFailed 
+message="Failed node fraudshield-training-rxcmn(0).root-driver: no plugin executed the template" 
+object.name=fraudshield-training-rxcmn object.namespace=kubeflow
+time=2026-12-08T23:10:52.805Z level=INFO msg="Event occurred" apiVersion=argoproj.io/v1alpha1 type=Warning 
+reason=WorkflowNodeFailed message="Failed node fraudshield-training-rxcmn(0)" 
+object.name=fraudshield-training-rxcmn object.namespace=kubeflow component=workflow_worker fieldPath="" 
+kind=Workflow
+time=2026-12-08T23:10:52.805Z level=INFO msg="Event occurred" reason=WorkflowNodeFailed message="Failed node 
+fraudshield-training-rxcmn" object.name=fraudshield-training-rxcmn object.namespace=kubeflow fieldPath="" 
+kind=Workflow component=workflow_worker apiVersion=argoproj.io/v1alpha1 type=Warning
+time=2026-12-08T23:10:52.993Z level=INFO msg="Queueing workflow for delete due to TTL" 
+workflow=kubeflow/fraudshield-training-rxcmn addAfter=1h0m0s component=gc_controller phase=Failed
+
+

@@ -1,0 +1,5 @@
+**
+!src/**
+!configs/**
+!pipelines/**
+!scripts/run_pipeline_locally.py

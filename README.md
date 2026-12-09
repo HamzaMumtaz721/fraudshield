@@ -45,6 +45,14 @@ Cleanup: `docker compose down`
     pip-audit -r requirements.txt      # dependency vulnerability scan
 CI (`.github/workflows/ci.yml`) runs lint, tests and security scans in parallel; the Docker
 build and container smoke test run only after all three pass.
+## Kubeflow
+See `docs/kubeflow.md`. Compile: `python -m pipelines.kubeflow.pipeline_definition`
+(in an environment with `kfp` installed).
+## Feature store (Feast)
+See `docs/feast.md`. Build features, register them and run the demo:
+    python scripts/feast_build_features.py
+    cd feature_repo; feast apply; cd ..
+    python scripts/feast_demo.py
 
 ## Airflow
     $env:GIT_COMMIT = (git rev-parse HEAD)
