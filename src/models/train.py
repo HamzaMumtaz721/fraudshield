@@ -1,3 +1,4 @@
+from src.models.lineage import log_lineage
 import argparse
 import itertools
 import os
@@ -122,6 +123,7 @@ def main():
             weight = base_w if mode == "full" else float(np.sqrt(base_w))
             name = f"xgb-d{depth}-lr{lr}-{mode}"
             with mlflow.start_run(run_name=name, nested=True) as run:
+                log_lineage()
                 mlflow.set_tags(tags)
                 mlflow.log_params({"model_type": "XGBClassifier", "max_depth": depth,
                                    "learning_rate": lr, "pos_weight_mode": mode,

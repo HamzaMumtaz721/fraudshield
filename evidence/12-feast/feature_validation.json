@@ -1,0 +1,66 @@
+{
+  "feature_view": "receiver_stats",
+  "feature_service": "fraud_model_v1",
+  "features": [
+    "prior_txn_count",
+    "prior_amount_sum",
+    "prior_amount_mean"
+  ],
+  "data_end": "2026-01-31 23:00:00+00:00",
+  "offline": {
+    "ok": true,
+    "issues": [],
+    "stats": {
+      "rows": 2610507,
+      "prior_txn_count": {
+        "min": 0.0,
+        "max": 74.0,
+        "mean": 5.2287038494821125
+      },
+      "prior_amount_sum": {
+        "min": 0.0,
+        "max": 356646665.62,
+        "mean": 1642808.8310106504
+      },
+      "prior_amount_mean": {
+        "min": 0.0,
+        "max": 49926768.65,
+        "mean": 236076.35523317117
+      },
+      "newest_timestamp": "2026-01-31 23:00:00+00:00",
+      "staleness": "0 days 01:00:00"
+    }
+  },
+  "online": {
+    "ok": true,
+    "issues": [],
+    "stats": {
+      "rows": 200,
+      "prior_txn_count": {
+        "min": 0.0,
+        "max": 39.0,
+        "mean": 3.9
+      },
+      "prior_amount_sum": {
+        "min": 0.0,
+        "max": 44001177.9,
+        "mean": 1459231.9876999997
+      },
+      "prior_amount_mean": {
+        "min": 0.0,
+        "max": 7333529.65,
+        "mean": 212992.75825000004
+      }
+    }
+  },
+  "skew": {
+    "ok": true,
+    "issues": [],
+    "stats": {
+      "entities": 200,
+      "prior_txn_count_mismatches": 0,
+      "prior_amount_sum_mismatches": 0,
+      "prior_amount_mean_mismatches": 0
+    }
+  }
+}
