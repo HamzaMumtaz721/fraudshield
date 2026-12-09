@@ -1,0 +1,104 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ReadOnlyDescribe",
+      "Effect": "Allow",
+      "Action": [
+        "ecs:Describe*", "ecs:List*",
+        "ec2:DescribeNetworkInterfaces", "ec2:DescribeSecurityGroups",
+        "ec2:DescribeVpcs", "ec2:DescribeSubnets",
+        "logs:DescribeLogGroups", "logs:DescribeLogStreams",
+        "cloudwatch:DescribeAlarms", "cloudwatch:GetMetricData",
+        "cloudwatch:GetMetricStatistics", "cloudwatch:ListMetrics",
+        "ecr:GetAuthorizationToken", "budgets:ViewBudget",
+        "sns:ListTopics", "s3:ListAllMyBuckets", "iam:ListRoles"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "OperateService",
+      "Effect": "Allow",
+      "Action": ["ecs:UpdateService", "ecs:DeleteService"],
+      "Resource": "arn:aws:ecs:ap-southeast-2:371397857831:service/fraudshield/fraudshield-api"
+    },
+    {
+      "Sid": "DeleteCluster",
+      "Effect": "Allow",
+      "Action": ["ecs:DeleteCluster"],
+      "Resource": "arn:aws:ecs:ap-southeast-2:371397857831:cluster/fraudshield"
+    },
+    {
+      "Sid": "TaskDefinitions",
+      "Effect": "Allow",
+      "Action": ["ecs:RegisterTaskDefinition", "ecs:DeregisterTaskDefinition"],
+      "Resource": "*"
+    },
+    {
+      "Sid": "PassOnlyTheExecutionRole",
+      "Effect": "Allow",
+      "Action": "iam:PassRole",
+      "Resource": "arn:aws:iam::371397857831:role/fraudshieldEcsExecutionRole",
+      "Condition": {"StringEquals": {"iam:PassedToService": "ecs-tasks.amazonaws.com"}}
+    },
+    {
+      "Sid": "EcrRepository",
+      "Effect": "Allow",
+      "Action": [
+        "ecr:BatchCheckLayerAvailability", "ecr:BatchGetImage", "ecr:GetDownloadUrlForLayer",
+        "ecr:DescribeImages", "ecr:ListImages", "ecr:InitiateLayerUpload",
+        "ecr:UploadLayerPart", "ecr:CompleteLayerUpload", "ecr:PutImage",
+        "ecr:BatchDeleteImage", "ecr:DeleteRepository"
+      ],
+      "Resource": "arn:aws:ecr:ap-southeast-2:371397857831:repository/fraudshield-api"
+    },
+    {
+      "Sid": "AppLogs",
+      "Effect": "Allow",
+      "Action": ["logs:GetLogEvents", "logs:FilterLogEvents", "logs:StartLiveTail", "logs:DeleteLogGroup"],
+      "Resource": [
+        "arn:aws:logs:ap-southeast-2:371397857831:log-group:/ecs/fraudshield-api",
+        "arn:aws:logs:ap-southeast-2:371397857831:log-group:/ecs/fraudshield-api:*"
+      ]
+    },
+    {
+      "Sid": "ApiKeyParameter",
+      "Effect": "Allow",
+      "Action": ["ssm:GetParameter", "ssm:GetParameters", "ssm:PutParameter", "ssm:DeleteParameter"],
+      "Resource": "arn:aws:ssm:ap-southeast-2:371397857831:parameter/fraudshield/api-key"
+    },
+    {
+      "Sid": "FirewallRules",
+      "Effect": "Allow",
+      "Action": ["ec2:AuthorizeSecurityGroupIngress", "ec2:RevokeSecurityGroupIngress", "ec2:DeleteSecurityGroup"],
+      "Resource": "arn:aws:ec2:ap-southeast-2:371397857831:security-group/sg-045734325a72ef49a"
+    },
+    {
+      "Sid": "Alarms",
+      "Effect": "Allow",
+      "Action": ["cloudwatch:DeleteAlarms", "cloudwatch:SetAlarmState"],
+      "Resource": [
+        "arn:aws:cloudwatch:ap-southeast-2:371397857831:alarm:fraudshield-high-cpu",
+        "arn:aws:cloudwatch:ap-southeast-2:371397857831:alarm:fraudshield-no-running-task"
+      ]
+    },
+    {
+      "Sid": "AlertTopic",
+      "Effect": "Allow",
+      "Action": ["sns:GetTopicAttributes", "sns:ListSubscriptionsByTopic", "sns:DeleteTopic"],
+      "Resource": "arn:aws:sns:ap-southeast-2:371397857831:fraudshield-alerts"
+    },
+    {
+      "Sid": "ArtifactBucket",
+      "Effect": "Allow",
+      "Action": ["s3:ListBucket", "s3:ListBucketVersions", "s3:GetBucketVersioning", "s3:DeleteBucket"],
+      "Resource": "arn:aws:s3:::fraudshield-371397857831-artifacts"
+    },
+    {
+      "Sid": "ArtifactObjects",
+      "Effect": "Allow",
+      "Action": ["s3:GetObject", "s3:PutObject", "s3:DeleteObject", "s3:GetObjectVersion", "s3:DeleteObjectVersion"],
+      "Resource": "arn:aws:s3:::fraudshield-371397857831-artifacts/*"
+    }
+  ]
+}
