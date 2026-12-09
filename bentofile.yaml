@@ -1,0 +1,17 @@
+﻿service: "bento_service:FraudShield"
+labels:
+  project: fraudshield
+include:
+  - "bento_service.py"
+  - "src/__init__.py"
+  - "src/features/__init__.py"
+  - "src/features/preprocessing.py"
+models:
+  - "fraudshield_xgb:latest"
+python:
+  packages:
+    - "xgboost-cpu==3.2.0"
+    - "pandas<3"
+    - "numpy"
+    - "scikit-learn"
+    - "pydantic"

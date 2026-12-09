@@ -53,3 +53,8 @@ See `docs/feast.md`. Build features, register them and run the demo:
     python scripts/feast_build_features.py
     cd feature_repo; feast apply; cd ..
     python scripts/feast_demo.py
+
+## Airflow
+    $env:GIT_COMMIT = (git rev-parse HEAD)
+    docker compose --profile airflow up -d --build airflow
+UI: http://127.0.0.1:8080 (admin / password from .env). See `docs/airflow.md`.

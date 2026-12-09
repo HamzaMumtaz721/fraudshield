@@ -1,0 +1,6 @@
+bentoml==1.4.40
+numpy==2.4.6
+pandas==2.3.3
+pydantic==2.14.4
+scikit-learn==1.9.1
+xgboost-cpu==3.2.0
