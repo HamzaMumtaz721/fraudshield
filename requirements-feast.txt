@@ -1,0 +1,3 @@
+feast==0.69.0
+pandas==2.3.3
+pyarrow==26.0.1
